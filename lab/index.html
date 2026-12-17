@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر مستكشف الكواكب</title>
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(../assets/fonts/cairo-arabic-400-normal.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:700;src:url(../assets/fonts/cairo-arabic-700-normal.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:900;src:url(../assets/fonts/cairo-arabic-900-normal.woff2) format("woff2")}
+@font-face{font-family:CairoL;font-weight:700;src:url(../assets/fonts/cairo-latin-700-normal.woff2) format("woff2")}
+:root{--navy:#0b1030;--navy2:#151b4d;--violet:#6a3cd6;--cyan:#5fe0ff;--gold:#ffd45c;--green:#3ee58a;--red:#ff8a8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:Cairo,CairoL,Tahoma,sans-serif;color:#fff;background:radial-gradient(ellipse at top,#2a1a6e 0%,#0b1030 55%,#050818 100%) fixed;
+  line-height:1.7;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900;color:var(--gold);flex:1;min-width:0}
+.prog{flex-basis:100%;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.bar{flex:1;height:16px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden;border:1px solid rgba(95,224,255,.4)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:20px;transition:width .6s}
+.card{background:linear-gradient(160deg,rgba(21,27,77,.94),rgba(48,22,104,.9));border:2px solid rgba(95,224,255,.55);
+  border-radius:24px;padding:20px;box-shadow:0 0 24px rgba(95,224,255,.18)}
+h2{font-size:26px;font-weight:900;color:var(--gold);line-height:1.35;margin-bottom:8px}
+h3{font-size:20px;font-weight:900;margin:6px 0}
+p{font-size:18px;font-weight:700}
+.muted{color:#c9b8ff;font-weight:400;font-size:16px}
+.btn{display:block;width:100%;font:inherit;font-size:20px;font-weight:900;border:0;border-radius:18px;padding:14px 16px;margin-top:12px;
+  cursor:pointer;color:#1b0d4a;background:linear-gradient(90deg,#ffb52e,#ffd96a);box-shadow:0 4px 0 #b97a10;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b97a10}
+.btn.alt{background:linear-gradient(90deg,#14a5d6,#7fe8ff);box-shadow:0 4px 0 #0b6c8f}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:21px;font-weight:900;color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,#2b2f8a,#5b2fb5);border:3px solid rgba(95,224,255,.6);border-radius:18px;padding:12px 14px;margin-top:10px;text-align:right}
+.opt b{flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#2a1060;display:flex;align-items:center;justify-content:center}
+.opt.ok{border-color:var(--green);background:linear-gradient(90deg,#0f6b45,#1fa868)}
+.opt.no{border-color:var(--red);opacity:.55}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border-radius:18px;padding:14px 16px;font-size:18px;font-weight:700;display:none}
+.fb.show{display:block;animation:pop .35s}
+.fb.good{background:rgba(62,229,138,.16);border:2px solid var(--green)}
+.fb.bad{background:rgba(255,212,92,.12);border:2px dashed var(--gold)}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+canvas.diag{display:block;width:100%;height:auto;border-radius:20px;background:radial-gradient(circle,#1b1f5e,#0a0d2c 70%);margin:10px 0;
+  border:1px solid rgba(199,155,255,.4)}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td,th{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
+th{color:#c9b8ff;font-weight:700;font-size:14px}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-left:6px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.globe{width:170px;height:170px;border-radius:50%;margin:10px auto 6px;position:relative}
+.stat{display:flex;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 14px;margin-top:8px;font-size:19px;font-weight:900}
+.stat span:first-child{color:#c9b8ff;font-weight:700}
+.cert{background:linear-gradient(160deg,#fff7dc,#ffe8a3);color:#3a1d6e;border:6px double #c48a10;border-radius:22px;padding:22px 18px;text-align:center;
+  box-shadow:0 0 40px rgba(255,212,92,.55)}
+.cert h2{color:#7a3cff;font-size:30px}
+.cert .seal{font-size:56px;line-height:1}
+.cert input{font:inherit;font-size:22px;font-weight:900;text-align:center;border:0;border-bottom:3px dotted #c48a10;background:transparent;color:#3a1d6e;width:90%;margin:6px 0}
+.mstep{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.mstep span{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3)}
+.mstep span.cur{border-color:var(--gold);color:var(--gold)}
+.mstep span.done{background:var(--violet);border-color:#c79bff}
+.burst{position:fixed;pointer-events:none;z-index:9;font-size:26px;animation:fly 1.4s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(220deg);opacity:0}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:14px;font-weight:700;z-index:10;display:none}
+.note{font-size:14px;color:#ffe9a8;margin-top:10px;font-weight:400}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+  <header>
+    <h1>🪐 مختبر مستكشف الكواكب</h1>
+    <button class="btn ghost" style="width:auto;margin:0;padding:6px 14px;font-size:15px" onclick="backToLab()">↩ عُد إلى المختبر</button>
+    <div class="prog"><span>المهمات المكتملة</span><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 من 5</span></div>
+  </header>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------------- data ---------------- */
+const PLANETS=[
+ {id:"mercury",name:"عطارد",ord:"الأول",per:"88 يومًا",days:88,col:["#c9c4bd","#6e6a66"]},
+ {id:"venus",name:"الزهرة",ord:"الثاني",per:"225 يومًا",days:225,col:["#fff0b8","#d9a24a"]},
+ {id:"earth",name:"الأرض",ord:"الثالث",per:"365 يومًا تقريبًا",days:365,col:["#6fb6ff","#1c4fb3"],land:true},
+ {id:"mars",name:"المريخ",ord:"الرابع",per:"687 يومًا",days:687,col:["#ff9a6a","#a8381a"]},
+ {id:"jupiter",name:"المشتري",ord:"الخامس",per:"نحو 12 سنة",days:4333,col:["#f4dcb8","#b9784a"],bands:true},
+ {id:"saturn",name:"زحل",ord:"السادس",per:"نحو 29 سنة",days:10759,col:["#fff0c4","#c9a463"],ring:true},
+ {id:"uranus",name:"أورانوس",ord:"السابع",per:"نحو 84 سنة",days:30687,col:["#c8fbff","#5cc8d6"]},
+ {id:"neptune",name:"نبتون",ord:"الثامن",per:"نحو 165 سنة",days:60190,col:["#7c9bff","#1c32a8"]}];
+const MISSIONS=[
+ {a:0,b:1,opts:["50 يومًا","150 يومًا","300 يوم"],ok:1},
+ {a:2,b:3,opts:["200 يوم","500 يوم","800 يوم"],ok:1},
+ {a:4,b:5,opts:["5 سنوات","20 سنة","40 سنة"],ok:1},
+ {a:5,b:6,opts:["15 سنة","50 سنة","100 سنة"],ok:1},
+ {a:6,b:7,opts:["60 سنة","120 سنة","200 سنة"],ok:1}];
+const LETTERS=["أ","ب","ج"];
+/* ---------------- state (kept on this device) ---------------- */
+const KEY="planetsLab_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+let S=Object.assign({first:{},done:{}},load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function doneCount(){return Object.keys(S.done).length}
+function score(){return Object.values(S.first).filter(v=>v===true).length}
+function updProg(){const n=doneCount();document.getElementById("pbar").style.width=(n*20)+"%";document.getElementById("ptxt").textContent=n+" من 5"}
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const view=document.getElementById("view");
+let anim=null;function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",3000)}
+function backToLab(){window.close();setTimeout(()=>toast("أغلق هذه الصفحة للعودة إلى المختبر ثلاثي الأبعاد"),250)}
+function go(h){location.hash=h}
+function burst(){const em=["⭐","✨","🌟","💫"];for(let i=0;i<22;i++){const s=document.createElement("div");s.className="burst";s.textContent=em[i%4];
+  s.style.left=(innerWidth/2)+"px";s.style.top=(innerHeight*0.4)+"px";const a=Math.random()*6.28,r=120+Math.random()*180;
+  s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function globeCSS(p,size){let bg=`radial-gradient(circle at 35% 30%,${p.col[0]},${p.col[1]} 70%,#000 120%)`;
+  if(p.bands)bg=`radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(180deg,${p.col[0]} 0 12%,${p.col[1]} 12% 20%)`;
+  if(p.land)bg=`radial-gradient(circle at 30% 35%,#3fa34d 0 14%,transparent 15%),radial-gradient(circle at 62% 60%,#3fa34d 0 18%,transparent 19%),radial-gradient(circle at 35% 30%,${p.col[0]},${p.col[1]} 70%)`;
+  return `width:${size}px;height:${size}px;border-radius:50%;background:${bg};box-shadow:0 0 30px ${p.col[0]}88, inset -14px -12px 30px #0008`}
+/* ---------------- schematic diagram ---------------- */
+function ringR(i,R){return R*(0.22+i*0.11)}
+const PANG=[-1.57,-0.2,1.3,2.7,-0.9,0.6,2.0,3.5];function pAng(i){return PANG[i]}
+function drawDiagram(cv,opt){ // opt:{xMission, glowX:'green'|null, hi:[i,j], t}
+  const d=window.devicePixelRatio||1,W=cv.clientWidth,H=W*0.92;cv.width=W*d;cv.height=H*d;const c=cv.getContext("2d");c.scale(d,d);
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2*0.97;c.clearRect(0,0,W,H);
+  // sun
+  const sg=c.createRadialGradient(cx,cy,0,cx,cy,R*0.14);sg.addColorStop(0,"#fff6b0");sg.addColorStop(.5,"#ffc23a");sg.addColorStop(1,"rgba(255,140,20,0)");
+  c.fillStyle=sg;c.beginPath();c.arc(cx,cy,R*0.14,0,7);c.fill();
+  PLANETS.forEach((p,i)=>{const r=ringR(i,R),hi=opt.hi&&opt.hi.includes(i);
+    c.lineWidth=hi?4:1.5;c.strokeStyle=hi?"#ffd45c":(i%2?"rgba(176,140,255,.6)":"rgba(95,224,255,.6)");
+    if(hi){c.shadowColor="#ffd45c";c.shadowBlur=14}c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.shadowBlur=0;});
+  PLANETS.forEach((p,i)=>{const r=ringR(i,R),hi=opt.hi&&opt.hi.includes(i);
+    const a=pAng(i),px=cx+r*Math.cos(a),py=cy+r*Math.sin(a),pr=i>=4?7:5;
+    const g=c.createRadialGradient(px-pr/3,py-pr/3,0,px,py,pr);g.addColorStop(0,p.col[0]);g.addColorStop(1,p.col[1]);
+    c.fillStyle=g;c.beginPath();c.arc(px,py,pr,0,7);c.fill();
+    c.font=`700 ${hi?13:11}px Cairo`;c.textAlign="center";c.lineWidth=3;c.strokeStyle="#0a0d2c";c.strokeText(p.name,px,py-pr-4);c.fillStyle=hi?"#ffd45c":"#e6e0ff";c.fillText(p.name,px,py-pr-4);});
+  if(opt.xMission!=null){const m=MISSIONS[opt.xMission],r=(ringR(m.a,R)+ringR(m.b,R))/2,a=(pAng(m.a)+pAng(m.b))/2+Math.PI,px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);
+    const t=(opt.t||0),pul=1+0.15*Math.sin(t/250),green=opt.glowX==="green",col=green?"#3ee58a":"#b07bff";
+    c.setLineDash([4,5]);c.lineWidth=1.5;c.strokeStyle=col;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();c.setLineDash([]);
+    c.shadowColor=col;c.shadowBlur=green?34:20;const g=c.createRadialGradient(px-4,py-4,0,px,py,12*pul);
+    g.addColorStop(0,green?"#c9ffe0":"#e9d6ff");g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.arc(px,py,11*pul,0,7);c.fill();c.shadowBlur=0;
+    c.font="900 15px CairoL,Cairo";c.fillStyle="#fff";c.fillText(green?"X ✓":"X ؟",px,py-18)}}
+function liveDiagram(cv,getOpt){stopAnim();const loop=t=>{const o=getOpt();o.t=t;drawDiagram(cv,o);anim=requestAnimationFrame(loop)};anim=requestAnimationFrame(loop)}
+/* ---------------- views ---------------- */
+function vStart(){view.innerHTML=`<div class="card"><h2>مرحبًا أيها المستكشف الصغير! 👩‍🚀</h2>
+ <p>اكتشف العلماء كوكبًا جديدًا، ونحتاج إلى مساعدتك للتنبؤ بالمدة التي يستغرقها في الدوران حول الشمس.</p>
+ <p class="muted">رحلتك في المختبر ثلاث محطات:</p>
+ <div class="stat"><span>1. محطة استكشاف النظام الشمسي</span><span>🌞</span></div>
+ <div class="stat"><span>2. محطة اكتشاف النمط</span><span>🔍</span></div>
+ <div class="stat"><span>3. محطة الكوكب المجهول (5 مهمات)</span><span>🪐</span></div>
+ <a class="btn alt" href="#orbits">شاهد حركة الكواكب</a>
+ <a class="btn" href="#pattern">انتقل إلى محطة اكتشاف النمط</a>
+ <a class="btn ghost" href="#mission-${nextMission()+1}">ابدأ مهمات الكوكب X</a></div>`}
+function nextMission(){for(let k=0;k<5;k++)if(!S.done[k])return k;return 0}
+function vPlanet(id){const i=PLANETS.findIndex(p=>p.id===id);if(i<0)return vStart();const p=PLANETS[i];
+ view.innerHTML=`<div class="card" style="text-align:center"><div class="muted">بطاقة تعليمية</div>
+ <div style="position:relative;display:flex;justify-content:center;margin:10px 0">${p.ring?`<div style="position:absolute;top:50%;left:50%;width:260px;height:56px;transform:translate(-50%,-50%) rotate(-14deg);border-radius:50%;border:10px solid rgba(236,213,154,.75)"></div>`:""}<div style="${globeCSS(p,160)}"></div></div>
+ <h2 style="font-size:34px">${p.name}</h2>
+ <div class="stat"><span>ترتيبه من الشمس</span><span>الكوكب ${p.ord} (${i+1})</span></div>
+ <div class="stat"><span>مدة دورانه حول الشمس</span><span style="color:var(--gold)">${p.per}</span></div>
+ <p class="muted" style="margin-top:10px">${i<7?"الكوكب التالي أبعد عن الشمس، فهل تتوقع أن تكون مدة دورانه أطول أم أقصر؟":"نبتون أبعد الكواكب عن الشمس، ولهذا فهو يحتاج إلى أطول مدة ليكمل دورته."}</p>
+ <div class="row"><a class="btn ghost" href="#planet-${PLANETS[(i+7)%8].id}">→ السابق</a><a class="btn ghost" href="#planet-${PLANETS[(i+1)%8].id}">التالي ←</a></div>
+ <a class="btn alt" href="#orbits">شاهد حركة الكواكب</a></div>`}
+function vOrbits(){view.innerHTML=`<div class="card"><h2>حركة الكواكب حول الشمس</h2>
+ <p class="muted">راقب: أي الكواكب يكمل دورته أسرع؟</p><canvas class="diag" id="cv"></canvas>
+ <div class="row"><button class="btn" id="pp">⏸ إيقاف</button><button class="btn alt" id="rs">↻ إعادة التشغيل</button></div>
+ <p class="note">⚠ النموذج تمثيلي: الأحجام والمسافات وسرعات الحركة ليست بالمقياس الحقيقي.</p></div>`;
+ const cv=$("#cv"),speed=[4,6,8,11,20,30,42,55];let run=true,simT=0,last=null,ang=PLANETS.map((p,i)=>pAng(i));
+ const draw=()=>{const d=window.devicePixelRatio||1,W=cv.clientWidth,H=W*0.92;if(cv.width!==W*d){cv.width=W*d;cv.height=H*d}
+  const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);const cx=W/2,cy=H/2,R=Math.min(W,H)/2*0.97;
+  const sg=c.createRadialGradient(cx,cy,0,cx,cy,R*0.13);sg.addColorStop(0,"#fff6b0");sg.addColorStop(.5,"#ffc23a");sg.addColorStop(1,"rgba(255,140,20,0)");c.fillStyle=sg;c.beginPath();c.arc(cx,cy,R*.11,0,7);c.fill();
+  PLANETS.forEach((p,i)=>{const r=ringR(i,R);c.lineWidth=1.3;c.strokeStyle=i%2?"rgba(176,140,255,.55)":"rgba(95,224,255,.55)";c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+   const a=ang[i],px=cx+r*Math.cos(a),py=cy+r*Math.sin(a),pr=i>=4?8:5;const g=c.createRadialGradient(px-2,py-2,0,px,py,pr);g.addColorStop(0,p.col[0]);g.addColorStop(1,p.col[1]);
+   c.fillStyle=g;c.beginPath();c.arc(px,py,pr,0,7);c.fill();if(p.ring){c.strokeStyle="rgba(236,213,154,.8)";c.lineWidth=2;c.beginPath();c.ellipse(px,py,pr*1.9,pr*.6,-.3,0,7);c.stroke()}
+   c.font="700 11px Cairo";c.fillStyle="#e6e0ff";c.textAlign="center";c.fillText(p.name,px,py-pr-4)})};
+ const loop=t=>{if(last==null)last=t;const dt=(t-last)/1000;last=t;if(run)ang=ang.map((a,i)=>a-dt*2*Math.PI/speed[i]);draw();anim=requestAnimationFrame(loop)};
+ stopAnim();anim=requestAnimationFrame(loop);
+ $("#pp").onclick=()=>{run=!run;$("#pp").textContent=run?"⏸ إيقاف":"▶ تشغيل"};
+ $("#rs").onclick=()=>{ang=PLANETS.map((p,i)=>pAng(i));run=true;$("#pp").textContent="⏸ إيقاف"}}
+function vPattern(pre){const rows=[[0,"قريب جدًا",8,6],[2,"أبعد قليلًا",22,15],[7,"بعيد جدًا",100,100]];
+ view.innerHTML=`<div class="card"><h2>محطة اكتشاف النمط 🔍</h2><p class="muted">قارن بين عطارد والأرض ونبتون:</p>
+ ${rows.map(([i,dt,dw,pw])=>{const p=PLANETS[i];return `<div style="margin-top:10px"><h3><span class="dot" style="background:${p.col[1]}"></span>${p.name}</h3>
+ <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="width:112px;flex:none;white-space:nowrap;color:#c9b8ff">البعد عن الشمس</span><span style="height:14px;width:${dw}%;max-width:60%;background:var(--cyan);border-radius:10px"></span><span style="white-space:nowrap">${dt}</span></div>
+ <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="width:112px;flex:none;white-space:nowrap;color:#c9b8ff">مدة الدوران</span><span style="height:14px;width:${pw}%;max-width:60%;background:var(--gold);border-radius:10px"></span><span style="white-space:nowrap">${p.per}</span></div></div>`}).join("")}
+ <h3 style="margin-top:16px;color:var(--gold)">ماذا يحدث لمدة دوران الكوكب حول الشمس كلما ابتعد عنها؟</h3>
+ <div id="opts">${["تقل مدة الدوران","تزداد مدة الدوران","تبقى مدة الدوران ثابتة"].map((t,k)=>`<button class="opt" data-k="${k}"><b>${LETTERS[k]}</b>${t}</button>`).join("")}</div>
+ <div class="fb" id="fb"></div></div>`;
+ const fb=$("#fb"),answer=k=>{const btn=document.querySelector(`.opt[data-k="${k}"]`);
+  if(k===1){btn.classList.add("ok");document.querySelectorAll(".opt").forEach(b=>b.disabled=true);burst();
+   fb.className="fb good show";fb.innerHTML=`🌟 أحسنت! كلما ابتعد الكوكب عن الشمس <b>زادت</b> مدة دورانه حولها؛ فمداره أطول ويحتاج إلى وقت أكثر ليكمل دورته. عطارد القريب يدور في 88 يومًا، أما نبتون البعيد فيحتاج إلى نحو 165 سنة!
+   <a class="btn" href="#mission-${nextMission()+1}">انتقل إلى محطة الكوكب المجهول 🪐</a>`}
+  else{btn.classList.add("no");btn.disabled=true;fb.className="fb bad show";
+   fb.innerHTML=k===0?"🤔 فكرة جميلة، لكن قارن مرة أخرى: نبتون أبعد كثيرًا من عطارد، فهل مدة دورانه أقصر أم أطول؟ حاول مجددًا!"
+   :"🤔 لاحظ أن المدد مختلفة: 88 يومًا ثم 365 يومًا ثم نحو 165 سنة. هل بقيت ثابتة؟ حاول مجددًا!"}};
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+ if(pre!=null&&pre>=0&&pre<3)setTimeout(()=>answer(pre),300)}
+function vMission(k){if(!(k>=0&&k<5))return vStart();const m=MISSIONS[k],A=PLANETS[m.a],B=PLANETS[m.b];let glow=null,hi=null,first=!(k in S.first);
+ view.innerHTML=`<div class="card"><div class="mstep">${[0,1,2,3,4].map(j=>`<span class="${j===k?"cur":S.done[j]?"done":""}">${j+1}</span>`).join("")}</div>
+ <h2>المهمة ${k+1}: أين الكوكب X؟</h2>
+ <p>يظهر <b style="color:#d7b4ff">الكوكب X</b> بين مداري <b>${A.name}</b> و<b>${B.name}</b>.</p>
+ <canvas class="diag" id="cv"></canvas>
+ <h3 style="color:var(--gold)">تنبأ: كم يستغرق الكوكب X ليدور مرة واحدة حول الشمس؟</h3>
+ <div id="opts">${m.opts.map((t,j)=>`<button class="opt" data-j="${j}"><b>${LETTERS[j]}</b>${t}</button>`).join("")}</div>
+ <div class="fb" id="fb"></div>
+ ${S.done[k]?`<p class="note">✔ أنجزت هذه المهمة من قبل؛ هذه محاولة للتدريب ولن تغيّر درجتك.</p>`:""}
+ <p class="note">هذه القيم توقعات تعليمية تقريبية مبنية على موقع الكوكب الافتراضي، وليست بيانات فلكية لكوكب حقيقي.</p></div>`;
+ liveDiagram($("#cv"),()=>({xMission:k,glowX:glow,hi}));
+ const fb=$("#fb");
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===m.ok;
+  if(first){S.first[k]=ok;first=false;save()}
+  if(ok){b.classList.add("ok");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);glow="green";hi=null;burst();
+   S.done[k]=true;save();updProg();
+   fb.className="fb good show";fb.innerHTML=`🌟 توقع رائع! الكوكب X أبعد عن الشمس من ${A.name} (${A.per})، فمدة دورانه أطول منه، وهو أقرب إليها من ${B.name} (${B.per})، فمدة دورانه أقصر منه؛ لذلك <b>${m.opts[m.ok]}</b> توقع منطقي يقع بين المدتين.
+   <a class="btn" id="nx" href="${k<4?"#mission-"+(k+2):"#result"}">${k<4?"المهمة التالية ←":"اعرض نتيجتي 🏅"}</a>`;
+   clearTimeout(window._adv);window._adv=setTimeout(()=>{if(location.hash==="#mission-"+(k+1))go(k<4?"mission-"+(k+2):"result")},6000)}
+  else{b.classList.add("no");b.disabled=true;hi=[m.a,m.b];
+   const tooSmall=j<m.ok;
+   fb.className="fb bad show";fb.innerHTML=`💡 لا بأس، المستكشفون يعيدون التفكير! انظر إلى المدارين المضيئين.<br>
+   <b>تلميح:</b> ${A.name} يدور في ${A.per} و${B.name} يدور في ${B.per}. الكوكب X بينهما، فمدة دورانه يجب أن تكون <b>أطول من ${A.name}</b> و<b>أقصر من ${B.name}</b>.
+   ${tooSmall?"اختيارك أقصر من مدة "+A.name+"، مع أن الكوكب X أبعد منه.":"اختيارك أطول من مدة "+B.name+"، مع أن الكوكب X أقرب منه."} حاول مرة أخرى!`}})}
+function vResult(){stopAnim();const n=doneCount(),sc=score();
+ if(n<5){view.innerHTML=`<div class="card"><h2>لم تنتهِ الرحلة بعد 🚀</h2><p>أنجزت ${n} من 5 مهمات. أكمل المهمات المتبقية لتظهر نتيجتك.</p>
+  <a class="btn" href="#mission-${nextMission()+1}">انتقل إلى المهمة ${nextMission()+1}</a>
+  <button class="btn ghost" onclick="resetAll()">↻ إعادة التجربة وتصفير الدرجات</button></div>`;return}
+ const pass=sc>=4;
+ view.innerHTML=`<div class="card" style="text-align:center"><h2>نتيجتك النهائية</h2>
+ <div style="font-size:54px;font-weight:900;color:var(--gold)">${sc} من 5</div><p class="muted">تُحسب الدرجة من إجابتك الأولى في كل مهمة.</p></div>
+ ${pass?`<div class="cert" style="margin-top:14px"><div class="seal">🏅</div><h2>مستكشف الكواكب المتميز</h2>
+  <p>تُمنح هذه الشهادة إلى</p><input placeholder="اكتب اسمك هنا" aria-label="اسم التلميذ">
+  <p>لأنه تنبأ بدقة بمدة دوران الكوكب X حول الشمس اعتمادًا على موقعه، وحقق الهدف التعليمي بنسبة ${sc*20}%.</p>
+  <p style="font-size:15px;margin-top:8px">🌟 كلما ابتعد الكوكب عن الشمس زادت مدة دورانه حولها 🌟</p></div>`
+ :`<div class="card" style="margin-top:14px"><h2>أنت على الطريق الصحيح! 🌱</h2>
+  <p>حصلت على ${sc} من 5. راجع المدارات ولاحظ مرة أخرى: الكواكب القريبة تكمل دورتها بسرعة، والبعيدة تحتاج إلى وقت أطول. ثم أعد المحاولة!</p>
+  <a class="btn alt" href="#orbits">راجع حركة الكواكب</a><a class="btn alt" href="#pattern">راجع محطة اكتشاف النمط</a></div>`}
+ <button class="btn ghost" onclick="resetAll()">↻ إعادة التجربة وتصفير الدرجات</button>`;
+ if(pass)burst()}
+function resetAll(){if(!confirm("هل تريد تصفير الدرجات والبدء من جديد؟"))return;S={first:{},done:{}};save();updProg();go("start")}
+/* ---------------- router ---------------- */
+function route(){stopAnim();clearTimeout(window._adv);updProg();const h=(location.hash||"#start").slice(1);let m;
+ if(h==="start")vStart();
+ else if((m=h.match(/^planet-(\w+)$/)))vPlanet(m[1]);
+ else if(h==="orbits")vOrbits();
+ else if((m=h.match(/^pattern(?:-(\d))?$/)))vPattern(m[1]?(+m[1]-1):null);
+ else if((m=h.match(/^mission-(\d)$/)))vMission(+m[1]-1);
+ else if(h==="result")vResult();
+ else if(h==="missions")vMission(nextMission());
+ else vStart();scrollTo(0,0)}
+addEventListener("hashchange",route);
+/* ---------------- star background ---------------- */
+(function sky(){const c=document.getElementById("sky"),x=c.getContext("2d");let st=[];
+ function rs(){c.width=innerWidth;c.height=innerHeight;st=Array.from({length:70},()=>[Math.random()*c.width,Math.random()*c.height,Math.random()*1.6+.3,Math.random()*6])}
+ function d(t){x.clearRect(0,0,c.width,c.height);for(const s of st){x.globalAlpha=.4+.4*Math.sin(t/900+s[3]);x.fillStyle="#fff";x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()}requestAnimationFrame(d)}
+ addEventListener("resize",rs);rs();requestAnimationFrame(d)})();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(route);
+</script>
+</body>
+</html>
