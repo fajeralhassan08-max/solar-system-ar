@@ -3,7 +3,7 @@ import math
 
 # ---- Hosting (change these two lines if your GitHub user/repo differ) ----
 GH_USER = "fajeralhassan08-max"
-GH_REPO = "planets-explorer-lab"
+GH_REPO = "solar-system-ar"
 ASSET_BASE = f"https://cdn.jsdelivr.net/gh/{GH_USER}/{GH_REPO}@main/assets"
 PAGE_BASE = f"https://{GH_USER}.github.io/{GH_REPO}/lab/index.html"
 
